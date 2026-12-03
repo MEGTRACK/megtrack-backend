@@ -8,10 +8,13 @@ export class Quote {
   @Prop({ required: true })
   name: string;
 
+  @Prop({ default: '' })
+  company: string;
+
   @Prop({ required: true })
   email: string;
 
-  @Prop({ required: true })
+  @Prop({ default: '' })
   phone: string;
 
   @Prop({ required: true })
@@ -20,13 +23,28 @@ export class Quote {
   @Prop({ required: true })
   toCity: string;
 
+  @Prop({ default: '' })
+  state: string;
+
   @Prop({ required: true })
   weight: number;
 
-  @Prop({ default: 'courier' })
+  @Prop({ default: '' })
   serviceType: string;
 
-  @Prop({ default: 'pending' })
+  @Prop({ default: '' })
+  notes: string;
+
+  @Prop({ default: '' })
+  who: string;
+
+  @Prop({ type: [String], default: [] })
+  services: string[];
+
+  @Prop({
+    default: 'new',
+    enum: ['new', 'contacted', 'quoted', 'closed', 'rejected'],
+  })
   status: string;
 }
 

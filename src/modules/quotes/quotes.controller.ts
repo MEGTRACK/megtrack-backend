@@ -1,24 +1,28 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { QuotesService } from './quotes.service.js';
-import type { Quote } from './schemas/quote.schema.js';
-
-type CreateQuoteInput = Pick<
-  Quote,
-  'name' | 'email' | 'phone' | 'fromCity' | 'toCity' | 'weight'
-> &
-  Partial<Pick<Quote, 'serviceType' | 'status'>>;
+import { CreateQuoteDto, UpdateQuoteStatusDto } from './dto/create-quote.dto.js';
 
 @Controller('quotes')
 export class QuotesController {
-  constructor(private readonly quotesService: QuotesService) {}
+  constructor(private readonly quotes: QuotesService) {}
 
   @Post()
-  create(@Body() data: CreateQuoteInput) {
-    return this.quotesService.create(data);
+  create(@Body() dto: CreateQuoteDto) {
+    return this.quotes.create(dto);
   }
 
   @Get()
   findAll() {
-    return this.quotesService.findAll();
+    return this.quotes.findAll();
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: UpdateQuoteStatusDto) {
+    return this.quotes.update(id, dto);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.quotes.remove(id);
   }
 }

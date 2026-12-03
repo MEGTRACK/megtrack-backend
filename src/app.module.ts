@@ -6,6 +6,9 @@ import { createCacheOptions } from './cache-options.js';
 import { QuotesModule } from './modules/quotes/quotes.module.js';
 import { TrackingModule } from './modules/tracking/tracking.module.js';
 import { EstimatesModule } from './modules/estimates/estimates.module.js';
+import { PartnersModule } from './modules/partners/partners.module.js';
+import { ContactsModule } from './modules/contacts/contacts.module.js';
+import { AdminModule } from './modules/admin/admin.module.js';
 
 @Module({
   imports: [
@@ -28,6 +31,9 @@ import { EstimatesModule } from './modules/estimates/estimates.module.js';
     QuotesModule,
     TrackingModule,
     EstimatesModule,
+    PartnersModule,
+    ContactsModule,
+    AdminModule,
   ],
 })
 export class AppModule {}

@@ -1,36 +1,38 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import type { Cache } from 'cache-manager';
-import type { Model } from 'mongoose';
-import { Quote } from './schemas/quote.schema.js';
+import { Model } from 'mongoose';
+import { Quote, QuoteDocument } from './schemas/quote.schema.js';
+import {
+  CreateQuoteDto,
+  UpdateQuoteStatusDto,
+} from './dto/create-quote.dto.js';
 
 @Injectable()
 export class QuotesService {
   constructor(
-    @InjectModel(Quote.name) private readonly quoteModel: Model<Quote>,
-    @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
+    @InjectModel(Quote.name) private quoteModel: Model<QuoteDocument>,
   ) {}
 
-  async create(
-    data: Pick<
-      Quote,
-      'name' | 'email' | 'phone' | 'fromCity' | 'toCity' | 'weight'
-    > &
-      Partial<Pick<Quote, 'serviceType' | 'status'>>,
-  ): Promise<Quote> {
-    const createdQuote = new this.quoteModel(data);
-    const quote = await createdQuote.save();
-    await this.cacheManager.del('all_quotes');
-    return quote;
+  async create(dto: CreateQuoteDto): Promise<QuoteDocument> {
+    return this.quoteModel.create(dto);
   }
 
-  async findAll(): Promise<Quote[]> {
-    const cached = await this.cacheManager.get<Quote[]>('all_quotes');
-    if (cached) return cached;
+  async findAll(): Promise<QuoteDocument[]> {
+    return this.quoteModel.find().sort({ createdAt: -1 }).lean().exec();
+  }
 
-    const quotes = await this.quoteModel.find().exec();
-    await this.cacheManager.set('all_quotes', quotes, 60000);
-    return quotes;
+  async update(id: string, dto: UpdateQuoteStatusDto): Promise<QuoteDocument> {
+    const updated = await this.quoteModel
+      .findByIdAndUpdate(id, { $set: dto }, { new: true })
+      .lean()
+      .exec();
+    if (!updated) throw new NotFoundException('Quote not found');
+    return updated;
+  }
+
+  async remove(id: string) {
+    const res = await this.quoteModel.findByIdAndDelete(id).lean().exec();
+    if (!res) throw new NotFoundException('Quote not found');
+    return { ok: true };
   }
 }

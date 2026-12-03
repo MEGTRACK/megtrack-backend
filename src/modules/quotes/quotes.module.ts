@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
+import { Quote, QuoteSchema } from './schemas/quote.schema.js';
 import { QuotesController } from './quotes.controller.js';
 import { QuotesService } from './quotes.service.js';
-import { Quote, QuoteSchema } from './schemas/quote.schema.js';
 
 @Module({
   imports: [
@@ -10,5 +10,6 @@ import { Quote, QuoteSchema } from './schemas/quote.schema.js';
   ],
   controllers: [QuotesController],
   providers: [QuotesService],
+  exports: [QuotesService],
 })
 export class QuotesModule {}

@@ -23,6 +23,8 @@ async function bootstrap() {
   // Enable CORS for your Vercel frontend
   app.enableCors({
     origin: ['http://localhost:3000', 'https://megtrack-au.vercel.app'],
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
   });
 

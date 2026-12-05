@@ -5,14 +5,19 @@ import {
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
 import { AppModule } from './app.module.js';
+import multipart from '@fastify/multipart'; // 👈 Import this
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter({ logger: true }), // Enable Fastify logger
+    new FastifyAdapter({ logger: true }),
   );
 
-  // Enable validation
+  // 👈 Register Fastify multipart BEFORE listening
+  await app.register(multipart, {
+    limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  });
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -20,7 +25,6 @@ async function bootstrap() {
     }),
   );
 
-  // Enable CORS for your Vercel frontend
   app.enableCors({
     origin: ['http://localhost:3000', 'https://megtrack-au.vercel.app'],
     methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
@@ -28,7 +32,6 @@ async function bootstrap() {
     credentials: true,
   });
 
-  // Important for Render: listen on 0.0.0.0
   const port = process.env.PORT ?? 4000;
   await app.listen(port, '0.0.0.0');
 

@@ -1,4 +1,5 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
+import { AdminAuthGuard, type AdminTokenPayload } from './admin-auth.guard.js';
 import { AdminService } from './admin.service.js';
 import { AdminLoginDto } from './dto/admin-login.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
@@ -12,10 +13,14 @@ export class AdminController {
     return this.adminService.login(dto.username, dto.password);
   }
 
+  @UseGuards(AdminAuthGuard)
   @Post('change-password')
-  changePassword(@Body() dto: ChangePasswordDto) {
+  changePassword(
+    @Req() req: { admin?: AdminTokenPayload },
+    @Body() dto: ChangePasswordDto,
+  ) {
     return this.adminService.changePassword(
-      dto.username || 'admin',
+      req.admin?.sub || dto.username || 'admin',
       dto.currentPassword,
       dto.newPassword,
     );

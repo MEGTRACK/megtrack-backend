@@ -7,6 +7,7 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
+import { signAdminToken } from './admin-auth.guard.js';
 import { Admin, type AdminDocument } from './schemas/admin.schema.js';
 
 @Injectable()
@@ -47,7 +48,11 @@ export class AdminService implements OnModuleInit {
       throw new UnauthorizedException('Invalid username or password');
     }
 
-    return { ok: true, username: admin.username };
+    return {
+      ok: true,
+      username: admin.username,
+      token: signAdminToken(admin.username),
+    };
   }
 
   async changePassword(
